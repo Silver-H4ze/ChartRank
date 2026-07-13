@@ -28,7 +28,7 @@ export async function GET(req) {
 /* POST /api/leaderboard  { challenge_id, nickname, return_pct, bh_pct, drawdown_pct, trades } */
 export async function POST(req) {
   const ip = clientIp(req);
-  if (isRateLimited(ip))
+  if (isRateLimited(`leaderboard:${ip}`, 5))
     return NextResponse.json({ error: "too many posts — try again in a bit" }, { status: 429 });
 
   let body;

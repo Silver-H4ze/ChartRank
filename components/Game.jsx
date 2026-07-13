@@ -7,6 +7,7 @@ import {
 import { computeScore, scoreNotes } from "@/lib/scoring";
 import { shareText } from "@/lib/share";
 import { DAILY_PLAYABLE_DAYS } from "@/lib/seed";
+import { track } from "@/lib/analytics";
 
 /* ============ THEME ============ */
 const T = {
@@ -303,13 +304,16 @@ export default function Game({ mode = "training", seed: fixedSeed, challengeId, 
   const buyHoldRet = ((price - candles[START_HOUR].close) / candles[START_HOUR].close) * 100;
   const maxDDPct = maxDDRef.current * 100;
 
-  /* daily one-attempt lock */
+  /* daily one-attempt lock + anonymous "game started" tracking
+     (skipped for daily when locked — viewing a past result isn't a new game) */
   useEffect(() => {
-    if (!isDaily || typeof window === "undefined") return;
+    if (!isDaily) { track("game_started", { mode: "training" }); return; }
+    if (typeof window === "undefined") return;
     const stored = localStorage.getItem(`chartrank-played-${challengeId}`);
     if (stored) {
-      try { setAlreadyPlayed(JSON.parse(stored)); } catch { /* corrupted -> allow replay */ }
+      try { setAlreadyPlayed(JSON.parse(stored)); return; } catch { /* corrupted -> allow replay */ }
     }
+    track("game_started", { mode: "daily", challenge_id: challengeId });
   }, [isDaily, challengeId]);
 
   /* current streak, for display before today's run is complete */
@@ -366,6 +370,9 @@ export default function Game({ mode = "training", seed: fixedSeed, challengeId, 
     if (!done) return;
     setBtnLock(3);
     const iv = setInterval(() => setBtnLock((s) => (s <= 1 ? (clearInterval(iv), 0) : s - 1)), 1000);
+    if (result) {
+      track("game_completed", { mode, challenge_id: isDaily ? challengeId : undefined });
+    }
     if (isDaily && result && typeof window !== "undefined") {
       localStorage.setItem(`chartrank-played-${challengeId}`, JSON.stringify({ ...result, equityCurve: undefined, spark: result.equityCurve.filter((_, i) => i % 20 === 0) }));
       setStreak(bumpStreak(challengeId));
@@ -466,6 +473,7 @@ export default function Game({ mode = "training", seed: fixedSeed, challengeId, 
     setHour(START_HOUR); setViewEnd(null); setCash(START_CASH); setShares(0);
     setAvgCost(0); setTrades([]); setSpeed(0); setDone(false);
     equityCurveRef.current = [START_CASH]; peakRef.current = START_CASH; maxDDRef.current = 0;
+    track("game_started", { mode: "training" });
   };
 
   const markerTrades = useMemo(

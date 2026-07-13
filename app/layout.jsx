@@ -1,3 +1,4 @@
+import { Analytics } from "@vercel/analytics/next";
 import { SITE_URL } from "@/lib/seed";
 
 const TITLE = "ChartRank — Can you actually read charts?";
@@ -26,7 +27,10 @@ export const metadata = {
 export default function RootLayout({ children }) {
   return (
     <html lang="en">
-      <body style={{ margin: 0, background: "#0B0E14" }}>{children}</body>
+      <body style={{ margin: 0, background: "#0B0E14" }}>
+        {children}
+        <Analytics />
+      </body>
     </html>
   );
 }
