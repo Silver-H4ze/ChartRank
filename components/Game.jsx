@@ -408,6 +408,7 @@ export default function Game({ mode = "training", seed: fixedSeed, challengeId, 
       retPct: res.retPct, bhPct: res.bhPct, ddPct: res.ddPct,
       trades: res.trades, equityCurve: res.equityCurve || res.spark || [1, 1],
       streak: isDaily ? streak : undefined,
+      seed: isDaily ? undefined : seed,
     });
     try { await navigator.clipboard.writeText(txt); setCopied(true); setTimeout(() => setCopied(false), 2000); }
     catch { /* clipboard unavailable */ }
@@ -667,7 +668,7 @@ export default function Game({ mode = "training", seed: fixedSeed, challengeId, 
           }}>
             <div style={{ background: T.panel, border: `1px solid ${T.amberDim}`, borderRadius: 12, padding: 22, maxWidth: 440, width: "100%", marginTop: "auto" }}>
               <div style={{ fontSize: 10, letterSpacing: 2, color: T.amberDim }}>
-                {isDaily ? `DAILY #${challengeNum} · RESULT` : "TRAINING RUN · RESULT"}
+                {isDaily ? `DAILY #${challengeNum} · RESULT` : `TRAINING RUN · RESULT · SEED ${seed}`}
               </div>
               <div style={{ fontSize: 34, fontWeight: 800, color: T.amber, margin: "6px 0 2px" }}>
                 Grade {result.grade} <span style={{ fontSize: 16, color: T.text }}>· {result.score} pts</span>
